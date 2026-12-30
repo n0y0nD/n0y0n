@@ -14,7 +14,7 @@ ul{list-style:none}
 .page{width:min(100% - 40px,740px);margin-inline:auto;padding-block:clamp(48px,10vh,96px) 96px}
 
 header{display:flex;align-items:flex-end;border-bottom:1px solid var(--line)}
-h1{padding-bottom:9px}
+h1{padding-bottom:8px;font-size:clamp(1.45rem,1.2rem + 1.2vw,1.8rem);line-height:1.2;letter-spacing:-.025em}
 .path{position:relative;flex:1;height:48px;margin-inline:14px 6px}
 .path canvas{position:absolute;left:0;bottom:-1px;width:28px;height:40px;image-rendering:pixelated;cursor:pointer}
 .theme{width:36px;height:36px;margin:0 -9px 1px 0;display:grid;place-items:center;border:0;background:none;color:var(--soft);cursor:pointer;transition:color .15s}
