@@ -133,11 +133,9 @@ dt{font-weight:450}
 
 .lcd{left:106px;top:524px;width:378px;height:92px;padding:12px 16px;border-radius:10px;background:#20242b;transform:translateZ(calc(22px*var(--ex)))}
 .glassy{display:block;height:100%;padding:3px 14px;overflow:hidden;border-radius:5px;background:#b8d948;box-shadow:inset 0 0 0 2px #93b02f;transition:background .25s,box-shadow .25s;color:#253205;font:30px/32px VT323,monospace;text-align:left;white-space:nowrap}
-.glassy>span{display:block;overflow:hidden}
+.glassy>span{display:block;height:32px;overflow:hidden}
 .lcd.hot .glassy{background:#cdf056;box-shadow:inset 0 0 0 2px #a5c437,0 0 26px #cdf05666}
-.l1.typing::after{content:"";display:inline-block;width:12px;height:22px;margin-left:3px;background:currentColor;vertical-align:-3px}
-.l2 i{display:inline-block;font-style:normal;animation:run 11s linear infinite}
-@keyframes run{to{transform:translateX(-50%)}}
+.typing::after{content:"";display:inline-block;width:12px;height:22px;margin-left:3px;background:currentColor;vertical-align:-3px}
 
 .wires{position:absolute;inset:0;transform:translateZ(calc(26px*var(--ex)));pointer-events:none}
 .wires path{fill:none;stroke:var(--c);stroke-width:7;stroke-linecap:round}
@@ -179,35 +177,34 @@ dt{font-weight:450}
 .pop a,.copy{position:relative}
 .pop a::after{content:"→";position:absolute;right:12px;top:8px;color:#fff;opacity:0;transform:translateX(-7px);transition:opacity .15s,transform .25s var(--ease)}
 .pop a:hover::after,.pop a:focus-visible::after{opacity:1;transform:none}
-.clock.on circle{animation:pop .4s var(--ease);transform-origin:center}
 .pop a:hover,.copy:hover{background:#2b2e34}
 .copy.done{animation:pop .3s var(--ease);background:#1f7cf2;color:#fff}
-.clock{display:flex;align-items:center;gap:14px;width:250px}
-.clock svg{width:84px;flex:none}
-.clock circle{fill:#000}
-.clock path{stroke:#fff;stroke-width:3;stroke-linecap:round}
-.clock .ticks path{stroke:#6d7078;stroke-width:2}
-.clock .s{stroke:var(--red);stroke-width:1.5}
-.clock>p{padding:0}
-.now{font-size:20px}
 .tip{position:absolute;z-index:6;left:0;top:0;padding:5px 11px;border-radius:99px;background:#1b1d21;color:#fff;font-size:14px;pointer-events:none;opacity:0;transform:translate(calc(var(--tx) - 50%),calc(var(--ty) + 22px));transition:opacity .15s}
 .tip.on{opacity:1}
 
-/* Intro: someone walks in, the board turns up as a blue line drawing, each part is framed and
+/* Intro: someone hauls the board in by a wire as a blue line drawing, each part is framed and
    filled with colour, then the board spins aside and the page opens. */
-.lone{position:fixed;z-index:15;left:50%;top:50%;width:66px;height:110px;margin:-55px 0 0 -33px;opacity:0;pointer-events:none;overflow:visible;fill:#b4b7bb;color:#b4b7bb}
+.lone{position:fixed;z-index:15;left:0;top:0;width:84px;height:140px;opacity:0;pointer-events:none;overflow:visible;fill:#9a9ea4;color:#9a9ea4}
+.pull{position:fixed;z-index:14;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.rope{fill:none;stroke:var(--draft);stroke-width:3;stroke-linecap:round}
 .lone path{fill:none;stroke:currentColor;stroke-width:7.5;stroke-linecap:round;stroke-linejoin:round}
 .lone .torso{stroke-width:12}
-.lone g{animation:1s ease-in-out infinite}
-.lone .bob{animation-name:bob;animation-duration:.5s}
+.lone .strap{stroke:var(--draft);stroke-width:2.2}
+.lone .arms{stroke:#85898f;stroke-width:6.5}
+.grip{fill:none}
+.lone g{animation:.72s ease-in-out infinite}
+.lone .bob{animation-name:bob;animation-duration:.36s}
+.lean{transform-origin:30px 56px;animation-name:lean!important;animation-duration:.36s!important}
+.sweat{animation-name:sweat!important}
+.lone .sweat path{stroke:#7db7ff;stroke-width:3}
 .thigh{transform-origin:30px 56px;animation-name:thigh!important}
 .shin{transform-origin:30px 76px;animation-name:shin!important}
-.arm{transform-origin:30px 31px;animation-name:arm!important}
-.lone .two{animation-delay:-.5s}
-@keyframes bob{50%{transform:translateY(-3px)}}
-@keyframes thigh{0%,100%{transform:rotate(-30deg)}50%{transform:rotate(26deg)}}
-@keyframes shin{0%,100%{transform:rotate(4deg)}50%{transform:rotate(12deg)}74%{transform:rotate(60deg)}}
-@keyframes arm{0%,100%{transform:rotate(30deg)}50%{transform:rotate(-28deg)}}
+.lone .two{animation-delay:-.36s}
+@keyframes bob{50%{transform:translateY(-2.5px)}}
+@keyframes lean{0%,100%{transform:rotate(24deg)}50%{transform:rotate(32deg)}}
+@keyframes sweat{0%{opacity:0;transform:none}30%{opacity:1}100%{opacity:0;transform:translate(-9px,-7px)}}
+@keyframes thigh{0%,100%{transform:rotate(-34deg)}50%{transform:rotate(38deg)}}
+@keyframes shin{0%,100%{transform:rotate(22deg)}50%{transform:rotate(8deg)}76%{transform:rotate(66deg)}}
 .intro .rig{visibility:hidden}
 .intro.build .rig{visibility:visible}
 .intro .edge{opacity:1!important;background:none;box-shadow:inset 0 0 0 1.4px var(--draft)}
@@ -286,7 +283,7 @@ article p{color:var(--soft);text-wrap:pretty}
   .words section{order:2}
   .foot{order:3;margin-block:36px 48px}
   .intro .fit{translate:0 0}
-  .pop,.clock{position:fixed;left:12px;right:12px;top:auto;bottom:12px;width:auto;transform:translateY(24px)}
+  .pop{position:fixed;left:12px;right:12px;top:auto;bottom:12px;width:auto;transform:translateY(24px)}
   .pop.on{transform:none}
   .bench{perspective:none;overflow:visible;overflow:clip}
   article{grid-template-columns:1fr;gap:18px}

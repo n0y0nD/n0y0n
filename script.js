@@ -107,22 +107,25 @@ parts.face.addEventListener('click', () => {
   better = setTimeout(() => parts.face.classList.remove('hurt'), 2600);
 });
 
-// Clock, always in Indian time.
-const read = (opts) => new Date().toLocaleString('en-GB', { timeZone: 'Asia/Kolkata', ...opts });
-let line1 = '', typing = 0;
-function tick() {
-  const [h, m, s] = read({ hour: '2-digit', minute: '2-digit', second: '2-digit' }).split(':').map(Number);
-  const two = (n) => String(n).padStart(2, '0');
-  line1 = `ASSAM ${two(h)}:${two(m)}:${two(s)}`;
-  if (!typing) $('.l1').textContent = line1;
-  $('.now').textContent = `${two(h)}:${two(m)}`;
-  $('.day').textContent = read({ weekday: 'long', day: 'numeric', month: 'short' });
-  $('.clock .h').setAttribute('transform', `rotate(${h * 30 + m / 2} 50 50)`);
-  $('.clock .m').setAttribute('transform', `rotate(${m * 6} 50 50)`);
-  $('.clock .s').setAttribute('transform', `rotate(${s * 6} 50 50)`);
+// The display types its greeting.
+const lines = [$('.l1'), $('.l2')], hello = lines.map((l) => l.textContent);
+let typing = 0;
+function greet() {
+  clearInterval(typing);
+  if (still.matches) return;
+  let n = 0;
+  const all = hello[0].length + hello[1].length;
+  const step = () => {
+    lines[0].textContent = hello[0].slice(0, n);
+    lines[1].textContent = hello[1].slice(0, Math.max(0, n - hello[0].length));
+    lines[0].classList.toggle('typing', n < hello[0].length);
+    lines[1].classList.toggle('typing', n >= hello[0].length && n < all + 14);
+    if (++n > all + 14) clearInterval(typing);
+  };
+  step();
+  typing = setInterval(step, 55);
 }
-tick();
-setInterval(tick, 1000);
+parts.lcd.addEventListener('click', greet);
 
 const copy = $('.copy'), address = $('span', copy).textContent;
 copy.addEventListener('click', async () => {
@@ -218,17 +221,7 @@ addEventListener('look', (e) => {
       if (n >= word.length) { label.textContent = word; clearInterval(scrambling); }
     }, 32);
   }
-  clearInterval(typing);
-  typing = 0;
-  $('.l1').classList.remove('typing');
-  if (e.detail === 'lcd') {
-    let n = 0;
-    $('.l1').classList.add('typing');
-    typing = setInterval(() => {
-      $('.l1').textContent = line1.slice(0, ++n);
-      if (n >= line1.length) { clearInterval(typing); typing = 0; $('.l1').classList.remove('typing'); }
-    }, 38);
-  }
+  if (e.detail === 'lcd') greet();
 });
 
 // The face falls asleep when nothing happens for a while.
@@ -252,7 +245,7 @@ async function intro() {
     drawn.forEach((d) => d.classList.remove('draft', 'pen', 'fill'));
     root.classList.remove('intro', 'build', 'solid');
   };
-  if (still.matches || seen || location.hash === '#projects') { finish(); return; }
+  if (still.matches || seen || location.hash === '#projects') { finish(); $('.lone').style.display = 'none'; greet(); return; }
 
   let skipped = false, skip;
   const skipping = new Promise((r) => { skip = () => { skipped = true; r(); }; });
@@ -261,24 +254,58 @@ async function intro() {
   const running = [];
   const play = (el, frames, opts) => { const a = el.animate(frames, { fill: 'forwards', ...opts }); running.push(a); return a; };
 
-  // 1. Someone walks in on an empty page, then heads off into the distance.
-  const lone = $('.lone');
-  play(lone, [{ opacity: 0, transform: 'none' }, { opacity: 1, transform: 'none' }], { duration: 260 });
-  await beat(1700);
-  play(lone, [{ opacity: 1, transform: 'none' }, { opacity: 1, transform: 'scale(.3)', offset: 0.8 }, { opacity: 0, transform: 'scale(.18)' }], { duration: 620, easing: 'ease-in' });
-  await beat(520);
-
-  // 2. The board turns to face us as an exploded blue drawing, and the layers close up.
+  // 1. Someone hauls a wire across the page. The board is on the other end: it slides in behind
+  //    them as an exploded blue drawing, turns to face us, and its layers close up.
+  const lone = $('.lone'), rope = $('.rope'), grip = $('.grip'), board = $('.board');
   const shapes = drawn.flatMap((d) => $$('rect,circle,path', d)).filter((s) => !s.closest('.flow'));
-  shapes.forEach((s, i) => { s.setAttribute('pathLength', 1); s.style.animationDelay = (i % 26) * 18 + 'ms'; });
-  drawn.forEach((d) => d.classList.add('draft', 'pen'));
-  root.classList.add('build');
-  play(rig, [{ '--spin': '-88deg', '--ex': 7 }, { '--spin': '-40deg', '--ex': 6, offset: 0.45 }, { '--spin': '0deg', '--ex': 1 }], { duration: 1900, easing: 'cubic-bezier(.35,0,.15,1)' });
-  await beat(1500);
+  shapes.forEach((s, i) => { s.setAttribute('pathLength', 1); s.style.animationDelay = (i % 26) * 16 + 'ms'; });
+  drawn.forEach((d) => d.classList.add('draft'));
+  const time = 3900, b = bench.getBoundingClientRect(), y = b.top + b.height / 2 - 40, unit = innerWidth / 100;
+  const middle = b.left + b.width / 2 + (parseFloat(root.style.getPropertyValue('--mid')) || 0);
+  const gap = 58 * unit, x0 = 26 * unit, x1 = middle + gap;
+  let shown = false, end = null;
+  play(lone, [{ opacity: 0 }, { opacity: 1 }], { duration: 220 });
+  const began = performance.now();
+  await new Promise((done) => {
+    (function pull(t) {
+      const k = Math.max(0, Math.min(1, (t - began) / time));
+      if (skipped) { done(); return; }
+      // Heavy at first, then it gets going. Each step gives a small tug.
+      const e = k * k * (1.9 - 0.9 * k) + Math.sin((k * time) / 57.3) * 0.0028 * (1 - k);
+      const x = x0 + (x1 - x0) * e;
+      lone.style.transform = `translate(${x - 42}px,${y - 60}px)`;
+      fit.style.translate = `calc(var(--mid,0px) + ${(x - x1).toFixed(1)}px) 0`;
+      if (!shown && k > 0.4) {
+        shown = true;
+        drawn.forEach((d) => d.classList.add('pen'));
+        root.classList.add('build');
+        play(rig, [{ '--spin': '-84deg', '--ex': 7 }, { '--spin': '-34deg', '--ex': 5.5, offset: 0.5 }, { '--spin': '0deg', '--ex': 1 }], { duration: time * 0.6 + 250, easing: 'cubic-bezier(.35,0,.25,1)' });
+      }
+      const g = grip.getBoundingClientRect(), r = board.getBoundingClientRect();
+      const tx = shown ? r.right - 8 : x - gap, ty = shown ? r.top + r.height * 0.42 : y;
+      const slack = 9 + Math.sin(t / 60) * 4;
+      end = [g.left, g.top, tx, ty];
+      rope.setAttribute('d', `M${tx.toFixed(1)} ${ty.toFixed(1)}Q${((tx + g.left) / 2).toFixed(1)} ${((ty + g.top) / 2 + slack).toFixed(1)} ${g.left.toFixed(1)} ${g.top.toFixed(1)}`);
+      if (k < 1) requestAnimationFrame(pull); else done();
+    })(began);
+  });
+  fit.style.translate = '';
+  lone.style.display = 'none';
+  // The wire is let go and whips back to the board.
+  if (skipped || !end) rope.removeAttribute('d');
+  else {
+    const t0 = performance.now(), [gx, gy, tx, ty] = end;
+    (function snap(t) {
+      const k = Math.max(0, Math.min(1, (t - t0) / 260)), x = gx + (tx - gx) * k * k;
+      rope.setAttribute('d', `M${tx} ${ty}Q${(tx + x) / 2} ${ty + 70 * Math.sin(k * 3.1)} ${x} ${gy + (ty - gy) * k}`);
+      if (k < 1) requestAnimationFrame(snap); else rope.removeAttribute('d');
+    })(t0);
+  }
+  await beat(260);
   drawn.forEach((d) => d.classList.remove('pen'));
   shapes.forEach((s) => { s.removeAttribute('pathLength'); s.style.animationDelay = ''; });
 
-  // 3. A soldering iron frames each part, and the part fills with colour.
+  // 2. A soldering iron frames each part, and the part fills with colour.
   const frame = $('.frame'), iron = $('.iron');
   let from = [560, 120];
   for (const el of ['face', 'projects', 'light', 'chip', 'lcd', 'links'].map((n) => parts[n])) {
@@ -303,11 +330,12 @@ async function intro() {
   root.classList.add('solid');
   await beat(560);
 
-  // 4. It spins aside and the page opens.
+  // 3. It spins aside and the page opens.
   if (!skipped) play(rig, [{ '--spin': '0deg' }, { '--spin': '360deg' }], { duration: 1250, easing: 'cubic-bezier(.55,0,.2,1)' });
   await beat(330);
   finish();
   if (skipped) running.forEach((a) => a.cancel());
+  wait(700).then(greet);
   await beat(1000);
   running.forEach((a) => a.cancel());
   for (const icon of $$('.with .ic')) {
