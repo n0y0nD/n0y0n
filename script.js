@@ -47,7 +47,7 @@ let hot = null, leaving = 0;
 function place(name) {
   const pop = pops[name];
   const b = bench.getBoundingClientRect(), p = parts[name].getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
-  const mid = p.left - b.left + p.width / 2, above = p.top - b.top - h - 12;
+  const mid = p.left - b.left + p.width / 2, room = innerWidth > 900 ? 66 * fit.style.getPropertyValue('--k') : 0, above = p.top - b.top - h - 12 - room; // room for the person standing on the part
   const below = p.bottom - b.top + 12, side = above <= 8 && below + h > b.height - 8;
   // Above if it fits, then below, then beside the part, so a card never covers what opened it.
   const beside = p.left - b.left - w - 12 > 0 ? p.left - b.left - w - 12 : p.right - b.left + 12;
@@ -63,6 +63,7 @@ function focus(name) {
   if (name === hot) return;
   hot = name;
   rig.classList.toggle('focus', !!name);
+  dispatchEvent(new CustomEvent('look', { detail: name }));
   for (const [k, el] of Object.entries(parts)) {
     el.classList.toggle('hot', k === name);
     if (pops[k]) { if (k === name) place(k); pops[k].classList.toggle('on', k === name); el.setAttribute('aria-expanded', k === name); }

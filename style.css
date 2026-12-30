@@ -1,8 +1,7 @@
 :root{
   color-scheme:light dark;
   --paper:light-dark(#fdfdfc,#131416); --ink:light-dark(#17181b,#f0f0ee); --soft:light-dark(#74767c,#9a9ca3); --line:light-dark(#e6e6e4,#2c2e33);
-  --bench:light-dark(#f3f4f1,#191b1e); --grid:light-dark(#e4e6e0,#24272b);
-  --pcb:#15895d; --pcb-low:#0c5f40; --trace:#2ba575; --gold:#efc35c; --red:#ee4a2f; --red-low:#b52d17; --draft:#3d8bff;
+   --pcb:#15895d; --pcb-low:#0c5f40; --trace:#2ba575; --gold:#efc35c; --red:#ee4a2f; --red-low:#b52d17; --draft:#3d8bff;
   --ease:cubic-bezier(.22,1,.36,1);
 }
 [data-theme=light]{color-scheme:light}
@@ -33,12 +32,11 @@ dt{font-weight:450}
 .foot a{text-decoration-color:var(--line);transition:text-decoration-color .2s}
 .foot a:hover{text-decoration-color:currentColor}
 
-.bench{position:relative;overflow:hidden;background:var(--bench) linear-gradient(var(--grid) 1px,transparent 1px) 0 0/32px 32px;perspective:1500px}
-.bench::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/32px 32px}
+.bench{position:relative;overflow:hidden;perspective:1500px}
 .fit{position:absolute;left:50%;top:50%;width:690px;height:700px;margin:-350px 0 0 -345px;transform:scale(var(--k,1));transform-style:preserve-3d}
 .rig{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(var(--rx,4deg)) rotateY(var(--ry,-9deg)) rotateZ(-3deg)}
 .fit{pointer-events:none}
-.part,.path canvas{pointer-events:auto}
+.part,.guy{pointer-events:auto}
 .rig svg{display:block;width:100%;height:100%;overflow:visible}
 .board,.edge{position:absolute;left:80px;top:76px;width:430px;height:590px;border-radius:26px}
 .edge{background:var(--pcb-low);transform:translateZ(-5px)}
@@ -47,7 +45,7 @@ dt{font-weight:450}
 .pcb{fill:var(--pcb)}
 .trace path{fill:none;stroke:var(--trace);stroke-width:4;stroke-linejoin:round}
 .gold{fill:var(--gold)}
-.hole{fill:var(--bench)}
+.hole{fill:var(--paper)}
 .silk text{fill:#d8f3e6;font:560 11px "Schibsted Grotesk",sans-serif}
 .part{position:absolute;display:block;text-decoration:none;transition:filter .3s,transform .35s var(--ease);-webkit-tap-highlight-color:transparent}
 .part text{font-family:"Schibsted Grotesk",sans-serif;font-weight:600}
@@ -92,7 +90,7 @@ dt{font-weight:450}
 .cap{transition:transform .18s var(--ease)}
 .cap text{fill:#fff;font-size:26px;letter-spacing:-.02em;text-anchor:middle}
 .projects:hover .cap{transform:translateY(4px)}
-.projects:active .cap,.pressed .cap{transform:translateY(11px)}
+.projects:active .cap,.stomp .cap{transform:translateY(12px)}
 
 .chip{left:324px;top:314px;width:170px;height:120px;transform:translateZ(18px)}
 .body{fill:#1c1e23}
@@ -109,6 +107,13 @@ dt{font-weight:450}
 
 .wires{position:absolute;inset:0;transform:translateZ(26px);pointer-events:none}
 .wires path{fill:none;stroke:var(--c);stroke-width:7;stroke-linecap:round}
+.wires .cable{stroke-width:5}
+.wires .flow path{stroke:#fff;stroke-width:4;stroke-dasharray:.1 33.2;opacity:.85;animation:flow 2.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-33.3}}
+.draft .flow{display:none}
+.guy{position:absolute;left:-21px;top:-60px;width:42px;height:60px;image-rendering:pixelated;cursor:pointer;transform:translate3d(130px,76px,6px)}
+.rig{animation:float 5.5s ease-in-out infinite alternate}
+@keyframes float{from{translate:0 5px}to{translate:0 -7px}}
 .sock{fill:#17191d}
 .links{left:528px;top:352px;width:150px;height:170px;transform:translateZ(44px) rotate(9deg)}
 .tagb{fill:#ffb629}
@@ -116,13 +121,11 @@ dt{font-weight:450}
 .ic path{fill:none;stroke:#23180a;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
 .links:hover{transform:translateZ(60px) rotate(4deg)}
 
-.path{position:absolute;left:112px;top:16px;width:366px;height:60px;transform:translateZ(4px)}
-.path canvas{position:absolute;left:0;bottom:-1px;width:42px;height:60px;image-rendering:pixelated;cursor:pointer}
 
 /* Looking at one part turns the others grey. */
-.board svg,.wires,.path{transition:filter .3s,opacity .3s}
-.focus .part:not(.hot),.focus .board svg,.focus .wires:not(.hot),.focus .path{filter:grayscale(1) contrast(.55) brightness(1.35);opacity:.9}
-.dark .focus .part:not(.hot),.dark .focus .board svg,.dark .focus .wires:not(.hot),.dark .focus .path{filter:grayscale(1) brightness(.6)}
+.board svg,.wires{transition:filter .3s,opacity .3s}
+.focus .part:not(.hot),.focus .board svg,.focus .wires:not(.hot){filter:grayscale(1) contrast(.55) brightness(1.35);opacity:.9}
+.dark .focus .part:not(.hot),.dark .focus .board svg,.dark .focus .wires:not(.hot){filter:grayscale(1) brightness(.6)}
 
 .pop{position:absolute;z-index:5;left:0;top:0;width:292px;padding:14px;border-radius:16px;background:#1b1d21;color:#a9acb3;font-size:15px;line-height:1.4;box-shadow:0 18px 40px -12px rgb(0 0 0/.45);opacity:0;visibility:hidden;transform:translate(var(--x),var(--y)) scale(.9);transform-origin:var(--ox,50%) var(--oy,100%);transition:opacity .16s,transform .28s var(--ease),visibility .16s}
 .pop.on{opacity:1;visibility:visible;transform:translate(var(--x),var(--y))}
@@ -150,15 +153,13 @@ dt{font-weight:450}
 .pen :is(rect,circle,path){stroke-dasharray:1;animation:pen 1s var(--ease) backwards}
 @keyframes pen{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 .intro .words>*{opacity:0;transform:translateY(14px)}
-.intro .edge,.intro .path{opacity:0}
+.intro .edge,.intro .guy{opacity:0}
 .words>*{transition:opacity .5s,transform .7s var(--ease)}
 .words>:nth-child(2){transition-delay:.06s}.words>:nth-child(3){transition-delay:.14s}.words>:nth-child(4){transition-delay:.2s}.words>:nth-child(5){transition-delay:.26s}
-.edge,.path{transition:opacity .3s,filter .3s}
+.edge,.guy{transition:opacity .3s,filter .3s}
 .focus .edge{filter:grayscale(1)}
 .fit{transition:translate .9s var(--ease)}
-.intro .bench{overflow:visible;background:none}
-.intro .bench::before{opacity:0}
-.bench::before{transition:opacity .6s}
+.intro .bench{overflow:visible}
 .intro{overflow:hidden}
 .intro .fit{translate:var(--mid,0) 0}
 
@@ -173,7 +174,7 @@ dt{font-weight:450}
 .back svg{width:24px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 article{display:grid;grid-template-columns:1.75fr 1fr;gap:36px;align-items:end}
 article+article{margin-top:72px}
-.shot{display:block;overflow:hidden;border-radius:14px;border:1px solid var(--line);background:var(--bench)}
+.shot{display:block;overflow:hidden;border-radius:14px;border:1px solid var(--line)}
 .shot img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;transition:transform .6s var(--ease)}
 .shot:hover img{transform:scale(1.025)}
 article h3{font-size:1.45rem;letter-spacing:-.02em;margin-bottom:8px}
