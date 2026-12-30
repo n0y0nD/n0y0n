@@ -8,7 +8,7 @@ const parts = Object.fromEntries($$('.part').map((p) => [p.dataset.part, p]));
 
 // Fit the device to its half of the page.
 function size() {
-  const { width, height, left } = bench.getBoundingClientRect();
+  const width = bench.offsetWidth, height = bench.offsetHeight, left = bench.offsetLeft; // layout size, so a zoom cannot skew it
   if (!width) return;
   fit.style.setProperty('--k', Math.min(width / 740, height / 750, 1.25).toFixed(3));
   root.style.setProperty('--mid', innerWidth > 900 ? `${innerWidth / 2 - (left + width / 2)}px` : '0px');
@@ -162,9 +162,6 @@ parts.light.addEventListener('click', () => switchTheme($('.bulb')));
 mode.addEventListener('click', () => switchTheme(mode));
 syncTheme();
 
-// The projects screen: the red button grows until it fills the page.
-const flood = $('.flood');
-
 // Projects slide open as they come into view.
 const reveal = new IntersectionObserver((all) => all.forEach((e) => {
   if (e.isIntersecting) { e.target.classList.add('seen'); reveal.unobserve(e.target); }
@@ -186,27 +183,78 @@ $$('.shot').forEach((shot) => {
 });
 
 let turning = Promise.resolve();
-async function show(open, animate) {
-  if (work.hidden === !open) return;
-  const from = (open ? parts.projects : $('.work .back')).getBoundingClientRect();
-  const move = animate && !still.matches;
-  if (move) {
-    if (open) { parts.projects.classList.add('pressed'); await wait(170); }
-    root.style.setProperty('--fx', from.left + from.width / 2 + 'px');
-    root.style.setProperty('--fy', from.top + from.height / 2 + 'px');
-    const big = Math.hypot(innerWidth, innerHeight) / 9;
-    await flood.animate([{ transform: 'scale(0)' }, { transform: `scale(${big})` }], { duration: 480, easing: 'cubic-bezier(.6,0,.3,1)', fill: 'forwards' }).finished;
-  }
+const tube = $('.tube'), tubeText = $('p', tube);
+const swap = (open) => {
   focus(null);
+  parts.projects.classList.remove('pressed');
   work.hidden = !open;
   home.hidden = open;
   scrollTo(0, 0);
-  parts.projects.classList.remove('pressed');
   $$('article').forEach((el) => { el.classList.remove('seen'); if (open) reveal.observe(el); });
-  $('.open-tip').classList.remove('on');
-  if (open) $('h2', work).focus({ preventScroll: true }); else size();
-  if (move) await flood.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, easing: 'ease-out' }).finished;
-  flood.getAnimations().forEach((a) => a.cancel());
+  openTip.classList.remove('on');
+  if (!open) size();
+};
+// How to move the page so the device's screen fills the window, and where that screen is now.
+function lens() {
+  const r = $('.glass').getBoundingClientRect(), k = Math.max(innerWidth / r.width, innerHeight / r.height) * 1.3;
+  const x = r.left + r.width / 2, y = r.top + r.height / 2, box = home.getBoundingClientRect();
+  return {
+    origin: `${x - box.left}px ${y - box.top}px`,
+    near: `translate(${innerWidth / 2 - x}px,${innerHeight / 2 - y}px) scale(${k})`,
+  };
+}
+async function type(text, pace) {
+  for (let n = 1; n <= text.length; n++) { tubeText.textContent = text.slice(0, n); await wait(pace); }
+}
+const ease = 'cubic-bezier(.7,0,.25,1)', slit = 'inset(calc(50vh - 2px) 0 calc(100% - 50vh - 2px) 0)', whole = 'inset(0 0 0 0)';
+async function show(open, animate) {
+  if (work.hidden === !open) return;
+  if (!animate || still.matches) { swap(open); if (open) $('h2', work).focus({ preventScroll: true }); return; }
+  root.classList.add('flying');
+  try {
+    if (open) {
+      parts.projects.classList.add('pressed');
+      parts.face.classList.remove('sleep', 'hurt');
+      focus(null);
+      tip.classList.remove('on');
+      await wait(190);
+      const l = lens();
+      home.style.transformOrigin = l.origin;
+      tube.classList.add('on');
+      // Into the screen.
+      const dive = home.animate([{ transform: 'none' }, { transform: l.near }], { duration: 760, easing: ease, fill: 'forwards' });
+      tube.animate([{ opacity: 0 }, { opacity: 0, offset: 0.6 }, { opacity: 1, offset: 0.82 }, { opacity: 1 }], { duration: 760 });
+      await dive.finished;
+      await type('PROJECTS', 34);
+      await wait(130);
+      swap(true);
+      dive.cancel();
+      // The page switches on: a bright line, then the full picture.
+      wait(260).then(() => $('article').classList.add('seen'));
+      await work.animate([{ clipPath: 'inset(calc(50vh - 2px) 50% calc(100% - 50vh - 2px) 50%)' }, { clipPath: slit }], { duration: 170, easing: 'ease-out' }).finished;
+      await work.animate([{ clipPath: slit }, { clipPath: whole }], { duration: 430, easing: 'cubic-bezier(.22,1,.36,1)' }).finished;
+      $('h2', work).focus({ preventScroll: true });
+    } else {
+      // The page switches off, and we pull back out of the screen.
+      tube.classList.add('on');
+      const y = scrollY, flat = `inset(${y + innerHeight / 2 - 2}px 0 calc(100% - ${y + innerHeight / 2 + 2}px) 0)`, dot = flat.replaceAll(' 0 ', ' 50% ').replace(/ 0\)$/, ' 50%)');
+      const off = work.animate([{ clipPath: whole }, { clipPath: flat, offset: 0.68 }, { clipPath: dot }], { duration: 380, easing: 'ease-in', fill: 'forwards' });
+      await off.finished;
+      swap(false);
+      off.cancel();
+      const l = lens();
+      home.style.transformOrigin = l.origin;
+      const out = home.animate([{ transform: l.near }, { transform: 'none' }], { duration: 820, easing: ease });
+      tube.animate([{ opacity: 1 }, { opacity: 1, offset: 0.14 }, { opacity: 0, offset: 0.38 }, { opacity: 0 }], { duration: 820, fill: 'forwards' });
+      await out.finished;
+    }
+  } finally {
+    tube.getAnimations().forEach((a) => a.cancel());
+    tube.classList.remove('on');
+    tubeText.textContent = '';
+    home.style.transformOrigin = '';
+    root.classList.remove('flying');
+  }
 }
 const route = (animate) => { turning = turning.then(() => show(location.hash === '#projects', animate)); };
 addEventListener('hashchange', () => route(true));

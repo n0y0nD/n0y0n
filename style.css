@@ -278,7 +278,16 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .intro{overflow:hidden}
 .intro .fit{translate:var(--mid,0) 0}
 
-.flood{position:fixed;z-index:20;left:var(--fx,60vw);top:var(--fy,50vh);width:20px;height:20px;margin:-10px;border-radius:50%;background:var(--red);transform:scale(0);pointer-events:none}
+/* Going to the projects: the camera flies into the device's screen, and the page switches on inside it. */
+.tube{position:fixed;z-index:20;inset:0;visibility:hidden;display:grid;place-items:center;background:#07090d;transform-origin:0 0;pointer-events:none}
+.tube::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgb(191 246 240/.05) 0 1px,transparent 1px 4px)}
+.tube.on{visibility:visible}
+.tube p{color:#bff6f0;font:clamp(44px,9vw,120px)/1 VT323,monospace;letter-spacing:.04em}
+.tube p:not(:empty)::after{content:"";display:inline-block;width:.42em;height:.7em;margin-left:.08em;background:currentColor}
+.flying{overflow:hidden}
+.flying .work{position:relative;z-index:21;filter:drop-shadow(0 0 0 #bff6f0)}
+.flying .home,.flying .part,.flying .board,.flying .guy{pointer-events:none}
+.flying .mode{opacity:0}
 .work{min-height:100vh;background:var(--paper)}
 .inner{width:min(100% - 48px,1120px);margin-inline:auto;padding-block:clamp(28px,6vh,60px) 120px}
 .work header{display:flex;align-items:center;gap:16px;margin-bottom:44px}
