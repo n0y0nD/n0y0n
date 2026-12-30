@@ -1,0 +1,51 @@
+:root{
+  color-scheme:light dark;
+  --paper:light-dark(oklch(.99 .002 260),oklch(.18 .008 265)); --ink:light-dark(oklch(.21 .012 265),oklch(.94 .005 265));
+  --soft:light-dark(oklch(.55 .01 265),oklch(.66 .01 265)); --line:light-dark(oklch(.9 .006 265),oklch(.33 .01 265));
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+[data-theme=light]{color-scheme:light}
+[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--paper);color:var(--ink);font:400 15px/1.45 "Schibsted Grotesk",sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,b{font-size:inherit;font-weight:500}
+ul{list-style:none}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:3px}
+.page{width:min(100% - 40px,600px);margin-inline:auto;padding-block:clamp(48px,10vh,96px) 96px}
+
+header{display:flex;align-items:flex-end;border-bottom:1px solid var(--line)}
+h1{padding-bottom:9px}
+.path{position:relative;flex:1;height:44px;margin-inline:14px 6px}
+.path canvas{position:absolute;left:0;bottom:-1px;width:28px;height:40px;image-rendering:pixelated;cursor:pointer}
+.theme{width:36px;height:36px;margin:0 -9px 1px 0;display:grid;place-items:center;border:0;background:none;color:var(--soft);cursor:pointer;transition:color .15s}
+.theme:hover{color:var(--ink)}
+.theme svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.theme .sun,.theme .moon{transform-origin:center;transition:opacity .2s,transform .35s var(--ease)}
+.theme[aria-pressed=false] .sun,.theme[aria-pressed=true] .moon{opacity:0;transform:rotate(-50deg) scale(.6)}
+html:not(.js) .theme{display:none}
+
+.intro{margin-top:28px;max-width:30em;text-wrap:pretty}
+section{display:grid;grid-template-columns:104px minmax(0,1fr);margin-top:32px}
+h2,.row{color:var(--soft)}
+h2,.row{padding-block:3px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:20px;text-decoration:none}
+.row span{transition:color .15s}
+.row b{color:var(--ink)}
+a.row:hover span,a.row:focus-visible span{color:var(--ink)}
+time{white-space:nowrap}
+.sub{position:relative;padding-left:18px}
+.sub::before{content:"";position:absolute;left:1px;top:4px;width:8px;height:9px;border:solid var(--line);border-width:0 0 1px 1px}
+
+.switching :not(.theme *){transition:none!important}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.js .page>*{animation:rise .55s var(--ease) backwards}
+.js .page>:nth-child(2){animation-delay:.05s}
+.js .page>:nth-child(3){animation-delay:.1s}
+.js .page>:nth-child(4){animation-delay:.15s}
+.js .page>:nth-child(5){animation-delay:.2s}
+.js .page>:nth-child(6){animation-delay:.25s}
+
+@media (max-width:560px){
+  section{display:block}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
