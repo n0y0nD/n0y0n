@@ -1,4 +1,4 @@
-// A small pixel person who walks along the line under the header, stops now and then,
+// A small pixel person who walks along the top of the board, stops now and then,
 // and jumps when clicked.
 {
   const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -20,7 +20,7 @@
   let x = 40, dir = 1, mode = 'walk', until = 5000, hop = -1e9, last = 0;
   function step(t) {
     const dt = Math.min(200, t - last); last = t;
-    const max = path.clientWidth - 34;
+    const max = path.clientWidth - 44;
     if (t > until) {
       if (mode === 'walk') { mode = 'stand'; until = t + 1200 + Math.random() * 1800; }
       else { mode = 'walk'; until = t + 5000 + Math.random() * 7000; if (Math.random() < 0.35) dir = -dir; }
@@ -32,7 +32,7 @@
     const legs = mode === 'walk' ? ['a', 'stand', 'b', 'stand'][Math.floor(t / 130) % 4] : 'stand';
     p.clearRect(0, 0, 14, 20);
     [...HEAD, ...BODY, ...LEGS[legs]].forEach((row, j) => [...row].forEach((k, i) => { if (colors[k]) { p.fillStyle = colors[k]; p.fillRect(i, j + 3, 1, 1); } }));
-    const jump = (t - hop) / 420, up = jump >= 0 && jump <= 1 ? Math.sin(jump * Math.PI) * 20 : 0;
+    const jump = (t - hop) / 420, up = jump >= 0 && jump <= 1 ? Math.sin(jump * Math.PI) * 30 : 0;
     walker.style.transform = `translate(${Math.round(x)}px,${-Math.round(up)}px) scaleX(${dir})`;
   }
   walker.addEventListener('click', () => { hop = performance.now(); });
