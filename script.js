@@ -93,7 +93,7 @@ addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse' && !e.tar
 $$('[data-lights]').forEach((b) => {
   b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { focus(b.dataset.lights); tip.classList.remove('on'); } });
   b.addEventListener('pointerleave', leave);
-  b.addEventListener('click', () => { focus(b.dataset.lights); tip.classList.remove('on'); });
+  if (b.tagName === 'BUTTON') b.addEventListener('click', () => { focus(b.dataset.lights); tip.classList.remove('on'); });
 });
 
 // The face gets dizzy when pressed.

@@ -12,7 +12,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{overflow-x:clip}
 html{background:var(--paper);color:var(--ink);font:400 16px/1.5 "Schibsted Grotesk",sans-serif;-webkit-text-size-adjust:100%}
-h1,h2,h3,b,dt{font-weight:560}
+h1,h2,h3,b{font-weight:560}
 h1,h2,h3{font-size:inherit}
 a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1px}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
@@ -39,13 +39,19 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .words section{margin-top:36px;max-width:31em}
 .with+section{margin-top:auto;padding-top:48px}
 .words h2{margin-bottom:6px}
-.words section p,dd{color:var(--soft);text-wrap:pretty}
-dl{display:grid;gap:4px}
-dl div{display:flex;flex-wrap:wrap;gap:0 10px}
-dt{font-weight:450}
-.foot{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:44px}
-.foot a,.go a{text-decoration:none;padding-bottom:2px;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat,linear-gradient(var(--line),var(--line)) 0 100%/100% 1px no-repeat;transition:background-size .32s var(--ease)}
-.foot a:hover,.go a:hover,.foot a:focus-visible,.go a:focus-visible{background-size:100% 1px,100% 1px}
+.words section p{color:var(--soft);text-wrap:pretty}
+.main-links{display:flex;flex-wrap:wrap;gap:14px;margin-top:36px}
+.key{display:inline-flex;align-items:center;gap:10px;padding:13px 20px 13px 22px;border-radius:14px;background:var(--ink);color:var(--paper);box-shadow:0 5px 0 light-dark(#000,#a9aaa8);font-size:1.12rem;font-weight:560;letter-spacing:-.01em;text-decoration:none;transition:transform .15s var(--ease),box-shadow .15s var(--ease)}
+.key.red{background:var(--red);color:#fff;box-shadow:0 5px 0 var(--red-low)}
+.key:hover{transform:translateY(2px);box-shadow:0 3px 0 light-dark(#000,#a9aaa8)}
+.key.red:hover{box-shadow:0 3px 0 var(--red-low)}
+.key:active,.key.red:active{transform:translateY(5px);box-shadow:0 0 0 transparent}
+.key svg{width:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.key:hover svg{animation:nudge-r .5s var(--ease)}
+.key:not(.red):hover svg{animation-name:nudge-up}
+@keyframes nudge-up{45%{transform:translate(3px,-3px)}}
+.go a{text-decoration:none;padding-bottom:2px;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat,linear-gradient(var(--line),var(--line)) 0 100%/100% 1px no-repeat;transition:background-size .32s var(--ease)}
+.go a:hover,.go a:focus-visible{background-size:100% 1px,100% 1px}
 
 .bench{position:relative;perspective:1500px}
 .fit{position:absolute;left:50%;top:50%;width:690px;height:700px;margin:-350px 0 0 -345px;transform:scale(var(--k,1));transform-style:preserve-3d}
@@ -281,7 +287,7 @@ article p{color:var(--soft);text-wrap:pretty}
   .words section,.with+section{margin-top:32px;padding-top:0}
   .bench{order:1;height:min(112vw,680px);margin-top:28px}
   .words section{order:2}
-  .foot{order:3;margin-block:36px 48px}
+  .main-links{order:3;margin-block:32px 56px}
   .intro .fit{translate:0 0}
   .pop{position:fixed;left:12px;right:12px;top:auto;bottom:12px;width:auto;transform:translateY(24px)}
   .pop.on{transform:none}
