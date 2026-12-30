@@ -136,7 +136,7 @@
     else if (visible && !still.matches && guy.offsetParent) { if (t - last > 500) begun += t - last; tick(t); }
     requestAnimationFrame(loop);
   }
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(guy);
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(document.querySelector('.bench'));
   draw(0, 'stand');
   requestAnimationFrame(loop);
 }
