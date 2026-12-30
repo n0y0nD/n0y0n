@@ -132,7 +132,7 @@
 
   let visible = true, ready = false;
   function loop(t) {
-    if (!ready) { if (!document.documentElement.classList.contains('intro')) { ready = true; last = t; start(0, t); } }
+    if (!ready) { if (!document.documentElement.classList.contains('intro')) { ready = true; last = t; pos = [130, -160, 6]; start(route.length - 1, t); } }
     else if (visible && !still.matches && guy.offsetParent) { if (t - last > 500) begun += t - last; tick(t); }
     requestAnimationFrame(loop);
   }
