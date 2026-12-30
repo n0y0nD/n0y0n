@@ -137,7 +137,7 @@ copy.addEventListener('click', async () => {
   $('span', copy).textContent = address;
 });
 
-// Theme: light until someone switches it, with the icon or the LED. Their choice is remembered.
+// Theme: every visit starts light. Dark is only on once someone turns it on here, and only for that visit.
 const mode = $('.mode');
 const isDark = () => root.dataset.theme === 'dark';
 const syncTheme = () => {
@@ -147,7 +147,7 @@ const syncTheme = () => {
 function switchTheme(from) {
   const flip = () => {
     root.dataset.theme = isDark() ? 'light' : 'dark';
-    try { localStorage.setItem('theme', root.dataset.theme); } catch {}
+    try { if (isDark()) sessionStorage.setItem('dark', '1'); else sessionStorage.removeItem('dark'); } catch {}
     syncTheme();
   };
   if (!document.startViewTransition || still.matches) { flip(); return; }
@@ -262,7 +262,7 @@ async function intro() {
   // 1. Someone hauls a wire across the page. The board is on the other end: it slides in behind
   //    them as an exploded blue drawing, turns to face us, and its layers close up.
   const lone = $('.lone'), rope = $('.rope'), grip = $('.grip'), board = $('.board');
-  const shapes = drawn.flatMap((d) => $$('rect,circle,path', d)).filter((s) => !s.closest('.flow'));
+  const shapes = drawn.flatMap((d) => $$('rect,circle,path', d)).filter((s) => !s.closest('.flow,.sheen,.sh,defs'));
   shapes.forEach((s, i) => { s.setAttribute('pathLength', 1); s.style.animationDelay = (i % 26) * 16 + 'ms'; });
   drawn.forEach((d) => d.classList.add('draft'));
   const time = 3900, b = bench.getBoundingClientRect(), y = b.top + b.height / 2 - 40, unit = innerWidth / 100;
