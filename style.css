@@ -2,15 +2,14 @@
 @property --spin{syntax:"<angle>";inherits:true;initial-value:0deg}
 :root{
   --ex:1;--spin:0deg;
-  color-scheme:light dark;
+  color-scheme:light;
   --paper:light-dark(#fdfdfc,#131416); --ink:light-dark(#17181b,#f0f0ee); --soft:light-dark(#74767c,#9a9ca3); --line:light-dark(#e6e6e4,#2c2e33);
    --pcb:#15895d; --pcb-low:#0c5f40; --trace:#2ba575; --gold:#efc35c; --red:#ee4a2f; --red-low:#b52d17; --draft:#3d8bff;
   --ease:cubic-bezier(.22,1,.36,1);
 }
-[data-theme=light]{color-scheme:light}
 [data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0}
-body{overflow-x:clip}
+body{position:relative;overflow-x:clip}
 html{background:var(--paper);color:var(--ink);font:400 16px/1.5 "Schibsted Grotesk",sans-serif;-webkit-text-size-adjust:100%}
 h1,h2,h3,b{font-weight:560}
 h1,h2,h3{font-size:inherit}
@@ -18,6 +17,16 @@ a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1px}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 :focus-visible{outline:2px solid var(--draft);outline-offset:4px;border-radius:4px}
 
+.mode{position:absolute;z-index:8;top:clamp(20px,3.4vh,32px);right:clamp(18px,2.4vw,36px);display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--paper);transition:border-color .2s,scale .15s,opacity .4s}
+.mode:hover{border-color:currentColor}
+.mode:active{scale:.9}
+.mode svg{width:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.mode .sun,.mode .moon{transform-origin:12px 12px;transition:opacity .2s,transform .45s var(--ease)}
+.mode[aria-pressed=false] .sun,.mode[aria-pressed=true] .moon{opacity:0;transform:rotate(-70deg) scale(.4)}
+.mode:hover .moon{transform:rotate(-14deg)}
+.mode[aria-pressed=true]:hover .sun{transform:rotate(45deg)}
+.mode[aria-pressed=true]:hover .moon{transform:rotate(-70deg) scale(.4)}
+.intro .mode{opacity:0;pointer-events:none}
 .home{display:grid;grid-template-columns:minmax(360px,5fr) 7fr;min-height:100vh;min-height:100svh}
 .words{padding:clamp(32px,6vh,64px) clamp(28px,4vw,64px);display:flex;flex-direction:column}
 .words section span{white-space:nowrap}

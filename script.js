@@ -137,29 +137,34 @@ copy.addEventListener('click', async () => {
   $('span', copy).textContent = address;
 });
 
-// Theme: follows the device until the switch is used, then remembers.
-const system = matchMedia('(prefers-color-scheme: dark)');
-const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : system.matches);
-const syncTheme = () => { parts.light.setAttribute('aria-pressed', isDark()); root.classList.toggle('dark', isDark()); };
-parts.light.addEventListener('click', () => {
+// Theme: light until someone switches it, with the icon or the LED. Their choice is remembered.
+const mode = $('.mode');
+const isDark = () => root.dataset.theme === 'dark';
+const syncTheme = () => {
+  [parts.light, mode].forEach((b) => b.setAttribute('aria-pressed', isDark()));
+  root.classList.toggle('dark', isDark());
+};
+function switchTheme(from) {
   const flip = () => {
     root.dataset.theme = isDark() ? 'light' : 'dark';
     try { localStorage.setItem('theme', root.dataset.theme); } catch {}
     syncTheme();
   };
   if (!document.startViewTransition || still.matches) { flip(); return; }
-  // The new theme spreads out from the LED.
-  const b = $('.bulb').getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
+  // The new theme spreads out from whatever was pressed.
+  const b = from.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
   const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
   document.startViewTransition(flip).ready.then(() => root.animate(
     { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] },
     { duration: 620, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' })).catch(() => {});
-});
-system.addEventListener('change', syncTheme);
+}
+parts.light.addEventListener('click', () => switchTheme($('.bulb')));
+mode.addEventListener('click', () => switchTheme(mode));
 syncTheme();
 
 // The projects screen: the red button grows until it fills the page.
 const flood = $('.flood');
+
 // Projects slide open as they come into view.
 const reveal = new IntersectionObserver((all) => all.forEach((e) => {
   if (e.isIntersecting) { e.target.classList.add('seen'); reveal.unobserve(e.target); }

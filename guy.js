@@ -3,7 +3,6 @@
 // big button and back up. Point at a part and he jumps there. Click him and he gets a shock.
 {
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  const system = matchMedia('(prefers-color-scheme: dark)');
   const guy = document.querySelector('.guy'), p = guy.getContext('2d');
   const button = document.querySelector('.projects'), reds = document.querySelectorAll('.wires .red');
 
@@ -100,7 +99,7 @@
     wave: [[11, 5, 2, 2, 'f'], [10, 7, 2, 3, 's']],
   };
   function draw(t, pose) {
-    const night = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : system.matches;
+    const night = document.documentElement.dataset.theme === 'dark';
     const c = { h: night ? '#6b4a3c' : '#2c211e', f: '#c98d62', k: '#1b1413', s: '#e4573d', b: night ? '#7d93b8' : '#3d5a80', p: night ? '#8f9bb3' : '#38465f', o: night ? '#e8e4da' : '#1f242e' };
     if (t - shock < 380 && Math.floor((t - shock) / 60) % 2 === 0) for (const k in c) c[k] = k === 'k' ? '#1b1413' : '#ffc53d';
     const moving = pose === 'walk' || pose === 'balance', arms = ARMS[pose];
