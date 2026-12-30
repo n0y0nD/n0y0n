@@ -24,7 +24,8 @@ h1{padding-bottom:8px;font-size:clamp(1.45rem,1.2rem + 1.2vw,1.8rem);line-height
 .theme[aria-pressed=false] .sun,.theme[aria-pressed=true] .moon{opacity:0;transform:rotate(-50deg) scale(.6)}
 html:not(.js) .theme{display:none}
 
-.intro{margin-top:28px;max-width:30em;text-wrap:pretty}
+.intro{margin-top:28px;max-width:36em;text-wrap:pretty}
+.intro span{white-space:nowrap}
 section{display:grid;grid-template-columns:132px minmax(0,1fr);margin-top:38px}
 h2,.row{color:var(--soft)}
 h2,.row{padding-block:3px}
